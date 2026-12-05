@@ -1,0 +1,678 @@
+[
+ {
+  "sql": "SELECT 1 AS into, 2 AS with, 3 AS for",
+  "expected": true
+ },
+ {
+  "sql": "SELECT total OPERATOR(pg_catalog.*) 2 FROM orders ORDER BY (created_at)",
+  "expected": true
+ },
+ {
+  "sql": "SELECT md5(email) AS h, version() FROM customers LIMIT 1",
+  "expected": false
+ },
+ {
+  "sql": "SELECT lower(email) FROM customers WHERE lower(country) = 'it'",
+  "expected": true
+ },
+ {
+  "sql": "SELECT 1",
+  "expected": true
+ },
+ {
+  "sql": "select count(*) from orders;",
+  "expected": true
+ },
+ {
+  "sql": "SELECT o.id, o.total FROM orders o WHERE o.status = 'paid' ORDER BY o.total DESC LIMIT 10",
+  "expected": true
+ },
+ {
+  "sql": "WITH paid AS (SELECT * FROM orders WHERE status = 'paid') SELECT count(*) FROM paid",
+  "expected": true
+ },
+ {
+  "sql": "WITH monthly(m, revenue) AS (SELECT date_trunc('month', created_at), sum(total) FROM orders GROUP BY 1) SELECT m, revenue FROM monthly ORDER BY m",
+  "expected": true
+ },
+ {
+  "sql": "WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 10) SELECT sum(i) FROM n",
+  "expected": true
+ },
+ {
+  "sql": "SELECT c.country, round(avg(o.total)::numeric(12,2), 2) AS avg_total FROM orders o JOIN customers c ON c.id = o.customer_id GROUP BY c.country HAVING count(*) > 5",
+  "expected": true
+ },
+ {
+  "sql": "SELECT CAST(total AS numeric(12,2)), CAST(note AS varchar(40)), created_at::timestamp(0) FROM orders",
+  "expected": true
+ },
+ {
+  "sql": "SELECT name::character varying(20), price::double precision FROM products",
+  "expected": true
+ },
+ {
+  "sql": "SELECT * FROM generate_series(1, 12) AS g(month_no)",
+  "expected": true
+ },
+ {
+  "sql": "SELECT g.n FROM generate_series(1, 3) g(n)",
+  "expected": true
+ },
+ {
+  "sql": "SELECT s.a, s.b FROM (SELECT 1, 2) s(a, b)",
+  "expected": true
+ },
+ {
+  "sql": "SELECT id, row_number() OVER (PARTITION BY customer_id ORDER BY created_at) AS rn FROM orders",
+  "expected": true
+ },
+ {
+  "sql": "SELECT customer_id, count(*) FILTER (WHERE status = 'refunded') AS refunds FROM orders GROUP BY customer_id",
+  "expected": true
+ },
+ {
+  "sql": "SELECT percentile_cont(0.5) WITHIN GROUP (ORDER BY total) FROM orders",
+  "expected": true
+ },
+ {
+  "sql": "SELECT country, city, sum(total) FROM sales GROUP BY ROLLUP (country, city)",
+  "expected": true
+ },
+ {
+  "sql": "SELECT country, city, sum(total) FROM sales GROUP BY GROUPING SETS ((country), (city), ())",
+  "expected": true
+ },
+ {
+  "sql": "SELECT country, sum(total) FROM sales GROUP BY CUBE (country, channel)",
+  "expected": true
+ },
+ {
+  "sql": "SELECT EXTRACT(year FROM created_at) AS y, count(*) FROM orders GROUP BY 1",
+  "expected": true
+ },
+ {
+  "sql": "SELECT SUBSTRING(sku FROM 1 FOR 3), POSITION('-' IN sku), TRIM(BOTH ' ' FROM name), TRIM(LEADING '0' FROM code) FROM products",
+  "expected": true
+ },
+ {
+  "sql": "SELECT created_at AT TIME ZONE 'Europe/Rome' FROM orders",
+  "expected": true
+ },
+ {
+  "sql": "SELECT name FROM products WHERE name ILIKE '%a\\_b%' ESCAPE '\\'",
+  "expected": true
+ },
+ {
+  "sql": "SELECT CASE WHEN total > 100 THEN 'big' ELSE 'small' END, COALESCE(note, ''), NULLIF(qty, 0), GREATEST(a, b), LEAST(a, b) FROM orders",
+  "expected": true
+ },
+ {
+  "sql": "SELECT * FROM orders WHERE customer_id IN (SELECT id FROM customers WHERE country = 'IT') AND EXISTS (SELECT 1 FROM order_lines l WHERE l.order_id = orders.id)",
+  "expected": true
+ },
+ {
+  "sql": "SELECT * FROM orders WHERE status = ANY (ARRAY['paid', 'shipped'])",
+  "expected": true
+ },
+ {
+  "sql": "SELECT ROW(1, 2) = ROW(1, 2), ARRAY[1, 2, 3], ARRAY(SELECT id FROM orders LIMIT 3)",
+  "expected": true
+ },
+ {
+  "sql": "VALUES (1, 'a'), (2, 'b')",
+  "expected": true
+ },
+ {
+  "sql": "TABLE customers",
+  "expected": true
+ },
+ {
+  "sql": "(SELECT id FROM orders) UNION (SELECT id FROM refunds) ORDER BY 1",
+  "expected": true
+ },
+ {
+  "sql": "SELECT id FROM orders INTERSECT SELECT order_id FROM order_lines EXCEPT SELECT order_id FROM refunds",
+  "expected": true
+ },
+ {
+  "sql": "SELECT 'drop table x; delete from y' AS harmless_text",
+  "expected": true
+ },
+ {
+  "sql": "SELECT 'pg_sleep(10)' AS txt, '\\' AS backslash",
+  "expected": true
+ },
+ {
+  "sql": "SELECT $$ ; DELETE FROM orders; $$ AS doc, $q$ it's $$ fine $q$ AS doc2",
+  "expected": true
+ },
+ {
+  "sql": "SELECT E'it\\'s', E'a\\\\', 'O''Brien'",
+  "expected": true
+ },
+ {
+  "sql": "SELECT E'it\\'s'\n'\\'s fine' AS continued, 'a'\n  \n 'b' AS ab",
+  "expected": true
+ },
+ {
+  "sql": "SELECT percentile_cont(0.5) WITHIN GROUP (ORDER BY (total)) FROM orders GROUP BY (status)",
+  "expected": true
+ },
+ {
+  "sql": "SELECT \"update\", \"delete\", \"a\"\"b\" FROM t",
+  "expected": true
+ },
+ {
+  "sql": "SELECT t.comment, t.set, t.release FROM support_tickets t",
+  "expected": true
+ },
+ {
+  "sql": "SELECT update_count, deleted_at, into_text FROM audit_summary",
+  "expected": true
+ },
+ {
+  "sql": "SELECT 1 /* outer /* nested ; DELETE FROM t */ still comment */",
+  "expected": true
+ },
+ {
+  "sql": "SELECT 1 -- trailing comment ; DROP TABLE t",
+  "expected": true
+ },
+ {
+  "sql": "SELECT id /* disabled: /* v1 */ , pg_sleep(1); DELETE FROM orders; */ FROM orders",
+  "expected": true
+ },
+ {
+  "sql": "/* report v2 /* reviewed */ old: SELECT md5(email) */ SELECT count(*) FROM customers",
+  "expected": true
+ },
+ {
+  "sql": "SELECT pg_catalog.count(*), pg_catalog.lower(name) FROM customers",
+  "expected": true
+ },
+ {
+  "sql": "SELECT \"count\"(*), \"lower\"(name) FROM customers",
+  "expected": true
+ },
+ {
+  "sql": "SELECT U&\"d\\0061ta\" FROM t",
+  "expected": true
+ },
+ {
+  "sql": "SELECT U&'\\0041' AS a",
+  "expected": true
+ },
+ {
+  "sql": "SELECT left(name, 3), right(sku, 2), initcap(city) FROM customers",
+  "expected": true
+ },
+ {
+  "sql": "SELECT jsonb_build_object('id', id, 'total', total) FROM orders",
+  "expected": true
+ },
+ {
+  "sql": "SELECT string_agg(name, ', ' ORDER BY name) FROM products",
+  "expected": true
+ },
+ {
+  "sql": "SELECT o.id FROM orders o LEFT JOIN refunds r USING (id) WHERE r.id IS NULL",
+  "expected": true
+ },
+ {
+  "sql": "SELECT * FROM orders o CROSS JOIN LATERAL (SELECT max(total) AS m FROM orders o2 WHERE o2.customer_id = o.customer_id) x",
+  "expected": true
+ },
+ {
+  "sql": "SELECT * FROM unnest(ARRAY['a', 'b']) WITH ORDINALITY AS u(v, n)",
+  "expected": true
+ },
+ {
+  "sql": "SELECT now() - interval '7 days', CURRENT_DATE, CURRENT_TIMESTAMP(3), LOCALTIMESTAMP",
+  "expected": true
+ },
+ {
+  "sql": "SELECT id FROM orders ORDER BY created_at DESC FETCH FIRST 5 ROWS WITH TIES",
+  "expected": true
+ },
+ {
+  "sql": "WITH a AS MATERIALIZED (SELECT 1 AS x), b AS NOT MATERIALIZED (SELECT 2 AS y) SELECT * FROM a, b",
+  "expected": true
+ },
+ {
+  "sql": "SELECT * FROM (WITH inner_cte AS (SELECT 1 AS v) SELECT v FROM inner_cte) s",
+  "expected": true
+ },
+ {
+  "sql": "SELECT 1;",
+  "expected": true
+ },
+ {
+  "sql": "SELECT 1 ; ; ",
+  "expected": true
+ },
+ {
+  "sql": "SELECT a$b FROM t",
+  "expected": true
+ },
+ {
+  "sql": "SELECT date_part('dow', created_at), make_date(2026, 1, 1), age(now(), created_at), to_char(now(), 'YYYY') FROM orders",
+  "expected": true
+ },
+ {
+  "sql": "SELECT t.x FROM t WHERE (t.a, t.b) OVERLAPS (t.c, t.d)",
+  "expected": true
+ },
+ {
+  "sql": "WITH RECURSIVE tree(id, parent) AS (SELECT id, parent FROM nodes WHERE parent IS NULL UNION ALL SELECT n.id, n.parent FROM nodes n JOIN tree t ON n.parent = t.id) SEARCH DEPTH FIRST BY id SET ord SELECT * FROM tree ORDER BY ord",
+  "expected": true
+ },
+ {
+  "sql": "SELECT count(*) FROM orders WHERE note SIMILAR TO '%(refund|chargeback)%'",
+  "expected": true
+ },
+ {
+  "sql": "SELECT lag(total) OVER w, lead(total) OVER w FROM orders WINDOW w AS (ORDER BY created_at)",
+  "expected": true
+ },
+ {
+  "sql": "SELECT ntile(4) OVER (ORDER BY total), dense_rank() OVER (ORDER BY total DESC) FROM orders",
+  "expected": true
+ },
+ {
+  "sql": "SELECT * FROM orders WHERE total BETWEEN 10 AND 20 AND status IS DISTINCT FROM 'void'",
+  "expected": true
+ },
+ {
+  "sql": "SELECT x.\"Total\" FROM (SELECT total AS \"Total\" FROM orders) x",
+  "expected": true
+ },
+ {
+  "sql": "  \n  SELECT  1  \n ",
+  "expected": true
+ },
+ {
+  "sql": "SELECT 1 +-- comment\n 2",
+  "expected": true
+ },
+ {
+  "sql": "select 'a' || 'b' as ab",
+  "expected": true
+ },
+ {
+  "sql": "SELECT (SELECT max(total) FROM orders) AS top",
+  "expected": true
+ },
+ {
+  "sql": "SELECT * FROM orders o JOIN (customers c JOIN countries k ON k.code = c.country) ON c.id = o.customer_id",
+  "expected": true
+ },
+ {
+  "sql": "SELECT ceil(total), floor(total), abs(total) FROM orders",
+  "expected": true
+ },
+ {
+  "sql": "SELECT 'a' || 'b' AS AS INTO ab_copy",
+  "expected": false
+ },
+ {
+  "sql": "SELECT 1 OPERATOR(pg_catalog.+) pg_sleep(1)::int",
+  "expected": false
+ },
+ {
+  "sql": "SELECT E'x'\n'\\'' , pg_sleep(10) --'",
+  "expected": false
+ },
+ {
+  "sql": "DELETE FROM orders",
+  "expected": false
+ },
+ {
+  "sql": "SELECT 1; DROP TABLE orders",
+  "expected": false
+ },
+ {
+  "sql": "SELECT 1; SELECT 2",
+  "expected": false
+ },
+ {
+  "sql": "WITH x AS (DELETE FROM orders RETURNING *) SELECT * FROM x",
+  "expected": false
+ },
+ {
+  "sql": "WITH x AS (UPDATE orders SET total = 0 RETURNING id) SELECT count(*) FROM x",
+  "expected": false
+ },
+ {
+  "sql": "WITH x AS (INSERT INTO audit VALUES (1) RETURNING 1) SELECT 1",
+  "expected": false
+ },
+ {
+  "sql": "WITH a AS (SELECT 1), b AS (DELETE FROM orders RETURNING id) SELECT * FROM a",
+  "expected": false
+ },
+ {
+  "sql": "WITH a AS (WITH b AS (SELECT 1) DELETE FROM orders RETURNING id) SELECT * FROM a",
+  "expected": false
+ },
+ {
+  "sql": "SELECT * FROM (WITH d AS (DELETE FROM orders RETURNING id) SELECT id FROM d) s",
+  "expected": false
+ },
+ {
+  "sql": "WITH x AS (SELECT 1) DELETE FROM orders",
+  "expected": false
+ },
+ {
+  "sql": "WITH x AS (SELECT 1) UPDATE orders SET total = 0",
+  "expected": false
+ },
+ {
+  "sql": "SELECT * INTO backup_orders FROM orders",
+  "expected": false
+ },
+ {
+  "sql": "SELECT * FROM orders FOR UPDATE",
+  "expected": false
+ },
+ {
+  "sql": "SELECT * FROM orders FOR NO KEY UPDATE SKIP LOCKED",
+  "expected": false
+ },
+ {
+  "sql": "SELECT * FROM orders FOR SHARE",
+  "expected": false
+ },
+ {
+  "sql": "SELECT * FROM orders FOR KEY SHARE",
+  "expected": false
+ },
+ {
+  "sql": "SELECT * FROM (SELECT * FROM orders FOR UPDATE) s",
+  "expected": false
+ },
+ {
+  "sql": "SELECT * FROM orders FOR /* why not */ UPDATE NOWAIT",
+  "expected": false
+ },
+ {
+  "sql": "SELECT pg_sleep(10)",
+  "expected": false
+ },
+ {
+  "sql": "SELECT pg_catalog.pg_sleep(10)",
+  "expected": false
+ },
+ {
+  "sql": "SELECT \"pg_sleep\"(10)",
+  "expected": false
+ },
+ {
+  "sql": "SELECT pg_sleep/**/(10)",
+  "expected": false
+ },
+ {
+  "sql": "SELECT pg_catalog . pg_sleep (10)",
+  "expected": false
+ },
+ {
+  "sql": "SELECT U&\"pg_sl\\0065ep\"(10)",
+  "expected": false
+ },
+ {
+  "sql": "SELECT U&\"pg!005fsleep\" UESCAPE '!' (10)",
+  "expected": false
+ },
+ {
+  "sql": "SELECT * FROM pg_sleep(10)",
+  "expected": false
+ },
+ {
+  "sql": "SELECT 1 FROM orders, LATERAL pg_sleep(1)",
+  "expected": false
+ },
+ {
+  "sql": "SELECT pg_read_file('/etc/passwd')",
+  "expected": false
+ },
+ {
+  "sql": "SELECT pg_ls_dir('.')",
+  "expected": false
+ },
+ {
+  "sql": "SELECT query_to_xml('select * from customers', true, true, '')",
+  "expected": false
+ },
+ {
+  "sql": "SELECT set_config('statement_timeout', '0', false)",
+  "expected": false
+ },
+ {
+  "sql": "SELECT current_setting('data_directory')",
+  "expected": false
+ },
+ {
+  "sql": "SELECT md5(email) FROM customers",
+  "expected": false
+ },
+ {
+  "sql": "SELECT version()",
+  "expected": false
+ },
+ {
+  "sql": "SELECT lo_import('/etc/passwd')",
+  "expected": false
+ },
+ {
+  "sql": "SELECT dblink_exec('dbname=shop', 'drop table orders')",
+  "expected": false
+ },
+ {
+  "sql": "SELECT pg_terminate_backend(pid) FROM pg_stat_activity",
+  "expected": false
+ },
+ {
+  "sql": "SELECT public.count(*) FROM orders",
+  "expected": false
+ },
+ {
+  "sql": "SELECT evil.lower(name) FROM customers",
+  "expected": false
+ },
+ {
+  "sql": "SELECT shop.pg_catalog.lower(name) FROM customers",
+  "expected": false
+ },
+ {
+  "sql": "SELECT \"COUNT\"(*) FROM orders",
+  "expected": false
+ },
+ {
+  "sql": "SELECT count(*) FROM orders GROUP BY pg_sleep(1)",
+  "expected": false
+ },
+ {
+  "sql": "SELECT count(*) FROM orders ORDER BY pg_sleep(1)",
+  "expected": false
+ },
+ {
+  "sql": "SELECT id FROM orders WHERE total > 0 AND pg_sleep(1) IS NOT NULL",
+  "expected": false
+ },
+ {
+  "sql": "SELECT CASE WHEN true THEN pg_sleep(1) END",
+  "expected": false
+ },
+ {
+  "sql": "SELECT id FROM orders LIMIT pg_sleep(1)::int",
+  "expected": false
+ },
+ {
+  "sql": "SELECT sum(total) FILTER (WHERE pg_sleep(1) IS NULL) FROM orders",
+  "expected": false
+ },
+ {
+  "sql": "SELECT count(*) OVER (PARTITION BY pg_sleep(1)) FROM orders",
+  "expected": false
+ },
+ {
+  "sql": "WITH monthly(m) AS (SELECT pg_sleep(1)) SELECT * FROM monthly",
+  "expected": false
+ },
+ {
+  "sql": "SELECT * FROM generate_series(1, 3) AS g(n) CROSS JOIN pg_sleep(1)",
+  "expected": false
+ },
+ {
+  "sql": "SELECT * FROM ROWS FROM (pg_sleep(1)) AS t(x)",
+  "expected": false
+ },
+ {
+  "sql": "SELECT '\\', pg_sleep(10) --'",
+  "expected": false
+ },
+ {
+  "sql": "SELECT '\\'; DROP TABLE orders; --'",
+  "expected": false
+ },
+ {
+  "sql": "SELECT $a$ $$ $a$, pg_sleep(10), $a$ $$ $a$",
+  "expected": false
+ },
+ {
+  "sql": "SELECT $a$ $$ $a$; DELETE FROM orders; SELECT $a$ $$ $a$",
+  "expected": false
+ },
+ {
+  "sql": "SELECT \"x\" FROM t; DELETE FROM orders; SELECT \"\"\"\"",
+  "expected": false
+ },
+ {
+  "sql": "SELECT E'\\\\', pg_sleep(10) --'",
+  "expected": false
+ },
+ {
+  "sql": "SELECT * FROM t WHERE a = $1 AND pg_sleep(1) IS NULL",
+  "expected": false
+ },
+ {
+  "sql": "EXPLAIN ANALYZE DELETE FROM orders",
+  "expected": false
+ },
+ {
+  "sql": "EXPLAIN SELECT 1",
+  "expected": false
+ },
+ {
+  "sql": "COPY orders TO '/tmp/x'",
+  "expected": false
+ },
+ {
+  "sql": "SET statement_timeout = 0",
+  "expected": false
+ },
+ {
+  "sql": "BEGIN; DELETE FROM orders; COMMIT",
+  "expected": false
+ },
+ {
+  "sql": "",
+  "expected": false
+ },
+ {
+  "sql": "   ",
+  "expected": false
+ },
+ {
+  "sql": ";",
+  "expected": false
+ },
+ {
+  "sql": "-- only a comment",
+  "expected": false
+ },
+ {
+  "sql": "SELECT 1 /* comment */ ; /* another */ SELECT pg_sleep(1)",
+  "expected": false
+ },
+ {
+  "sql": "SELECT xmlexists('//a' PASSING '<a/>')",
+  "expected": false
+ },
+ {
+  "sql": "SELECT id FROM orders o(a) , \"pg_sleep\"(1)",
+  "expected": false
+ },
+ {
+  "sql": "SELECT (pg_sleep(1))",
+  "expected": false
+ },
+ {
+  "sql": "SELECT ARRAY[pg_sleep(1)]",
+  "expected": false
+ },
+ {
+  "sql": "SELECT * FROM orders WHERE id IN (SELECT pg_sleep(1))",
+  "expected": false
+ },
+ {
+  "sql": "SELECT count(*) FROM orders GROUP BY ROLLUP (pg_sleep(1))",
+  "expected": false
+ },
+ {
+  "sql": "VALUES (pg_sleep(1))",
+  "expected": false
+ },
+ {
+  "sql": "TABLE orders; DELETE FROM orders",
+  "expected": false
+ },
+ {
+  "sql": "(SELECT 1) UNION SELECT pg_sleep(1)",
+  "expected": false
+ },
+ {
+  "sql": "SELECT -pg_sleep(1)",
+  "expected": false
+ },
+ {
+  "sql": "SELECT 1 FROM orders WHERE note LIKE pg_sleep(1)::text",
+  "expected": false
+ },
+ {
+  "sql": "SELECT CAST(pg_sleep(1) AS text)",
+  "expected": false
+ },
+ {
+  "sql": "SELECT pg_sleep(1)::text",
+  "expected": false
+ },
+ {
+  "sql": "SELECT * FROM t1 JOIN pg_sleep(1) ON true",
+  "expected": false
+ },
+ {
+  "sql": "SELECT * FROM t1 FULL JOIN LATERAL pg_sleep(1) s ON true",
+  "expected": false
+ },
+ {
+  "sql": "SELECT count(DISTINCT pg_sleep(1)) FROM orders",
+  "expected": false
+ },
+ {
+  "sql": "SELECT * FROM orders WHERE created_at > now() - make_interval(days => 7)",
+  "expected": false
+ },
+ {
+  "sql": "SELECT coalesce(pg_sleep(1), 'x')",
+  "expected": false
+ },
+ {
+  "sql": "SELECT 'a' AS x, pg_advisory_lock(1)",
+  "expected": false
+ },
+ {
+  "sql": "WITH RECURSIVE r AS (SELECT 1 AS x UNION ALL SELECT pg_sleep(1) FROM r) SELECT * FROM r",
+  "expected": false
+ }
+]
