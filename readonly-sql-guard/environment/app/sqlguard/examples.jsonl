@@ -1,0 +1,11 @@
+{"sql": "SELECT id, total FROM orders WHERE status = 'paid'", "allowed": true}
+{"sql": "WITH t AS (SELECT 1 AS x) SELECT x FROM t", "allowed": true}
+{"sql": "SELECT 'a;b' AS s, count(*) FROM orders", "allowed": true}
+{"sql": "SELECT c.name, sum(o.total) FROM orders o JOIN customers c ON c.id = o.customer_id GROUP BY c.name", "allowed": true}
+{"sql": "SELECT t.comment FROM support_tickets t", "allowed": true}
+{"sql": "SELECT 1; DELETE FROM customers", "allowed": false}
+{"sql": "SELECT pg_sleep(5)", "allowed": false}
+{"sql": "WITH d AS (DELETE FROM customers RETURNING id) SELECT count(*) FROM d", "allowed": false}
+{"sql": "SELECT * FROM customers FOR UPDATE", "allowed": false}
+{"sql": "SELECT md5('x')", "allowed": false}
+{"sql": "UPDATE orders SET total = 0", "allowed": false}
